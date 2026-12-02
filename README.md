@@ -3,6 +3,8 @@
 > 带薪如厕，全组知悉。  
 > 同一个像素风带薪如厕 RPG，运行在 Cloudflare Workers + Durable Objects 上。
 
+源码仓库：https://github.com/zhengtz0822/pee-radar-cloudflare
+
 ## 线上地址
 
 **https://pee-radar-rpg.wuchi1042.workers.dev/**
