@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.tmp/
+.dev.vars
+.env
+data/
+.chrome-profile/
+shot-*.png
+.DS_Store
+Thumbs.db

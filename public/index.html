@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171321">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="坑位雷达：一个给同事之间闹着玩的如厕报备小服务。捏个像素分身，报备后全组都能看到谁去了厕所。">
+  <title>坑位雷达 · PEE RADAR</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-toilet" viewBox="0 0 16 16">
+        <rect x="2" y="2" width="7" height="4"/><rect x="9" y="3" width="2" height="4"/>
+        <rect x="4" y="6" width="7" height="2"/><rect x="5" y="8" width="7" height="2"/>
+        <rect x="6" y="10" width="7" height="2"/><rect x="13" y="7" width="1" height="4"/>
+        <rect x="6" y="12" width="2" height="2"/><rect x="11" y="12" width="2" height="2"/>
+        <rect x="3" y="12" width="2" height="2"/>
+      </symbol>
+      <symbol id="i-paper" viewBox="0 0 16 16">
+        <rect x="4" y="2" width="8" height="2"/><rect x="3" y="3" width="2" height="10"/>
+        <rect x="11" y="3" width="2" height="8"/><rect x="5" y="4" width="6" height="1"/>
+        <rect x="5" y="6" width="5" height="1"/><rect x="5" y="8" width="4" height="1"/>
+        <rect x="5" y="10" width="3" height="1"/><rect x="5" y="12" width="2" height="2"/>
+        <rect x="4" y="12" width="1" height="1"/>
+      </symbol>
+      <symbol id="i-door" viewBox="0 0 16 16">
+        <rect x="3" y="2" width="10" height="12"/><rect x="4" y="3" width="8" height="10" fill="#0000"/>
+        <rect x="4" y="3" width="1" height="10" fill="var(--panel-ink, #241a33)"/>
+        <rect x="11" y="3" width="1" height="10" fill="var(--panel-ink, #241a33)"/>
+        <rect x="9" y="7" width="2" height="2" fill="var(--panel-ink, #241a33)"/>
+      </symbol>
+      <symbol id="i-knock" viewBox="0 0 16 16">
+        <rect x="2" y="3" width="7" height="10"/><rect x="3" y="4" width="5" height="8" fill="var(--panel-ink, #241a33)"/>
+        <rect x="10" y="4" width="1" height="5"/><rect x="11" y="4" width="3" height="3"/>
+        <rect x="12" y="3" width="2" height="1"/><rect x="13" y="6" width="2" height="2"/>
+        <rect x="10" y="9" width="1" height="2"/>
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 16 16">
+        <rect x="3" y="2" width="10" height="1"/><rect x="3" y="13" width="10" height="1"/>
+        <rect x="2" y="3" width="1" height="10"/><rect x="13" y="3" width="1" height="10"/>
+        <rect x="7" y="4" width="2" height="5"/><rect x="8" y="8" width="3" height="2"/>
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 16 16">
+        <rect x="2" y="4" width="4" height="4"/><rect x="2" y="9" width="5" height="4"/>
+        <rect x="10" y="3" width="4" height="4"/><rect x="9" y="8" width="5" height="4"/>
+        <rect x="7" y="7" width="2" height="2"/>
+      </symbol>
+      <symbol id="i-sound-on" viewBox="0 0 16 16">
+        <rect x="2" y="6" width="3" height="4"/><rect x="5" y="4" width="2" height="8"/>
+        <rect x="7" y="3" width="2" height="10"/><rect x="10" y="5" width="1" height="6"/>
+        <rect x="12" y="3" width="1" height="10"/><rect x="14" y="5" width="1" height="6"/>
+      </symbol>
+      <symbol id="i-sound-off" viewBox="0 0 16 16">
+        <rect x="2" y="6" width="3" height="4"/><rect x="5" y="4" width="2" height="8"/>
+        <rect x="7" y="3" width="2" height="10"/><rect x="10" y="4" width="1" height="1"/>
+        <rect x="11" y="5" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/>
+        <rect x="13" y="7" width="1" height="2"/><rect x="12" y="9" width="1" height="1"/>
+        <rect x="11" y="10" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/>
+      </symbol>
+      <symbol id="i-share" viewBox="0 0 16 16">
+        <rect x="7" y="2" width="2" height="8"/><rect x="4" y="5" width="3" height="2"/>
+        <rect x="9" y="5" width="3" height="2"/><rect x="3" y="10" width="10" height="2"/>
+        <rect x="4" y="12" width="8" height="2"/>
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 16 16">
+        <rect x="2" y="12" width="4" height="2"/><rect x="4" y="10" width="2" height="2"/>
+        <rect x="6" y="8" width="2" height="2"/><rect x="8" y="6" width="2" height="2"/>
+        <rect x="10" y="4" width="2" height="2"/><rect x="9" y="3" width="3" height="2"/>
+        <rect x="11" y="2" width="3" height="3"/>
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 16 16">
+        <rect x="3" y="3" width="2" height="2"/><rect x="5" y="5" width="2" height="2"/>
+        <rect x="7" y="7" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/>
+        <rect x="11" y="11" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/>
+        <rect x="9" y="5" width="2" height="2"/><rect x="7" y="7" width="2" height="2"/>
+        <rect x="5" y="9" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/>
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 16 16">
+        <rect x="3" y="5" width="2" height="2"/><rect x="5" y="7" width="2" height="2"/>
+        <rect x="7" y="9" width="2" height="2"/><rect x="9" y="7" width="2" height="2"/>
+        <rect x="11" y="5" width="2" height="2"/>
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 16 16">
+        <rect x="6" y="3" width="2" height="2"/><rect x="8" y="5" width="2" height="2"/>
+        <rect x="10" y="7" width="2" height="2"/><rect x="8" y="9" width="2" height="2"/>
+        <rect x="6" y="11" width="2" height="2"/>
+      </symbol>
+      <symbol id="i-sparkle" viewBox="0 0 16 16">
+        <rect x="7" y="1" width="2" height="5"/><rect x="7" y="10" width="2" height="5"/>
+        <rect x="1" y="7" width="5" height="2"/><rect x="10" y="7" width="5" height="2"/>
+        <rect x="4" y="4" width="2" height="2"/><rect x="10" y="10" width="2" height="2"/>
+        <rect x="10" y="4" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/>
+      </symbol>
+      <symbol id="i-bolt" viewBox="0 0 16 16">
+        <rect x="8" y="1" width="4" height="2"/><rect x="6" y="3" width="4" height="2"/>
+        <rect x="4" y="5" width="4" height="2"/><rect x="3" y="7" width="8" height="2"/>
+        <rect x="6" y="9" width="3" height="2"/><rect x="5" y="11" width="2" height="3"/>
+      </symbol>
+      <symbol id="i-gear" viewBox="0 0 16 16">
+        <rect x="6" y="1" width="4" height="2"/><rect x="5" y="3" width="6" height="2"/>
+        <rect x="4" y="5" width="8" height="6"/><rect x="5" y="11" width="6" height="2"/>
+        <rect x="6" y="13" width="4" height="2"/><rect x="7" y="6" width="2" height="2"/>
+        <rect x="1" y="6" width="2" height="4"/><rect x="13" y="6" width="2" height="4"/>
+      </symbol>
+      <symbol id="i-cloud" viewBox="0 0 16 16">
+        <rect x="5" y="3" width="4" height="2"/><rect x="9" y="3" width="2" height="2"/>
+        <rect x="3" y="5" width="2" height="3"/><rect x="11" y="5" width="2" height="3"/>
+        <rect x="4" y="8" width="9" height="3"/><rect x="5" y="11" width="8" height="1"/>
+        <rect x="6" y="2" width="3" height="1"/>
+      </symbol>
+      <symbol id="i-ghost" viewBox="0 0 16 16">
+        <rect x="4" y="2" width="8" height="2"/><rect x="3" y="4" width="10" height="8"/>
+        <rect x="3" y="12" width="2" height="2"/><rect x="7" y="12" width="2" height="2"/>
+        <rect x="11" y="12" width="2" height="2"/><rect x="5" y="6" width="2" height="2"/>
+        <rect x="9" y="6" width="2" height="2"/>
+      </symbol>
+      <symbol id="i-crown" viewBox="0 0 16 16">
+        <rect x="2" y="4" width="2" height="2"/><rect x="7" y="3" width="2" height="3"/>
+        <rect x="12" y="4" width="2" height="2"/><rect x="3" y="6" width="10" height="3"/>
+        <rect x="4" y="9" width="8" height="2"/><rect x="3" y="11" width="10" height="2"/>
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 16 16">
+        <rect x="3" y="3" width="4" height="2"/><rect x="9" y="3" width="4" height="2"/>
+        <rect x="2" y="5" width="12" height="3"/><rect x="3" y="8" width="10" height="2"/>
+        <rect x="5" y="10" width="6" height="2"/><rect x="7" y="12" width="2" height="2"/>
+      </symbol>
+      <symbol id="i-flag" viewBox="0 0 16 16">
+        <rect x="3" y="2" width="2" height="12"/><rect x="5" y="2" width="8" height="2"/>
+        <rect x="5" y="4" width="6" height="3"/><rect x="5" y="7" width="4" height="2"/>
+      </symbol>
+      <symbol id="i-shuffle" viewBox="0 0 16 16">
+        <rect x="2" y="3" width="4" height="2"/><rect x="7" y="5" width="3" height="2"/>
+        <rect x="11" y="7" width="2" height="2"/><rect x="7" y="9" width="3" height="2"/>
+        <rect x="2" y="11" width="4" height="2"/><rect x="13" y="2" width="1" height="3"/>
+        <rect x="11" y="3" width="3" height="1"/><rect x="13" y="11" width="1" height="3"/>
+        <rect x="11" y="12" width="3" height="1"/>
+      </symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 16 16">
+        <rect x="3" y="7" width="10" height="2"/><rect x="5" y="5" width="2" height="2"/>
+        <rect x="3" y="7" width="2" height="2"/><rect x="5" y="9" width="2" height="2"/>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 16 16">
+        <rect x="3" y="7" width="2" height="2"/><rect x="5" y="9" width="2" height="2"/>
+        <rect x="7" y="7" width="2" height="2"/><rect x="9" y="5" width="2" height="2"/>
+        <rect x="11" y="3" width="2" height="2"/>
+      </symbol>
+      <symbol id="i-wifi" viewBox="0 0 16 16">
+        <rect x="2" y="5" width="2" height="2"/><rect x="4" y="3" width="2" height="2"/>
+        <rect x="6" y="2" width="4" height="2"/><rect x="10" y="3" width="2" height="2"/>
+        <rect x="12" y="5" width="2" height="2"/><rect x="5" y="8" width="2" height="2"/>
+        <rect x="9" y="8" width="2" height="2"/><rect x="6" y="7" width="4" height="2"/>
+        <rect x="7" y="11" width="2" height="2"/>
+      </symbol>
+      <symbol id="i-flame" viewBox="0 0 16 16">
+        <rect x="7" y="1" width="3" height="2"/><rect x="5" y="3" width="4" height="2"/>
+        <rect x="8" y="3" width="3" height="2"/><rect x="3" y="5" width="4" height="2"/>
+        <rect x="9" y="5" width="4" height="2"/><rect x="4" y="7" width="9" height="3"/>
+        <rect x="5" y="10" width="7" height="2"/><rect x="7" y="12" width="4" height="2"/>
+        <rect x="7" y="7" width="2" height="3" fill="var(--flame-inner, #fff4df)"/>
+      </symbol>
+      <symbol id="i-trophy" viewBox="0 0 16 16">
+        <rect x="3" y="2" width="10" height="2"/><rect x="2" y="4" width="2" height="4"/>
+        <rect x="12" y="4" width="2" height="4"/><rect x="3" y="4" width="10" height="4"/>
+        <rect x="4" y="8" width="8" height="2"/><rect x="6" y="10" width="4" height="2"/>
+        <rect x="5" y="12" width="6" height="2"/><rect x="4" y="14" width="8" height="1"/>
+        <rect x="5" y="5" width="2" height="2" fill="var(--trophy-inner, #fff4df)"/>
+      </symbol>
+      <symbol id="i-scroll" viewBox="0 0 16 16">
+        <rect x="3" y="2" width="9" height="2"/><rect x="3" y="3" width="2" height="10"/>
+        <rect x="10" y="4" width="3" height="2"/><rect x="10" y="6" width="3" height="6"/>
+        <rect x="4" y="5" width="5" height="1"/><rect x="4" y="8" width="5" height="1"/>
+        <rect x="4" y="11" width="3" height="1"/><rect x="3" y="13" width="5" height="2"/>
+      </symbol>
+      <symbol id="i-smoke" viewBox="0 0 16 16">
+        <rect x="2" y="10" width="8" height="3"/><rect x="10" y="10" width="2" height="3"/>
+        <rect x="12" y="11" width="2" height="1" fill="var(--smoke-tip, #ffd36e)"/>
+        <rect x="4" y="3" width="1" height="1"/><rect x="5" y="2" width="2" height="1"/>
+        <rect x="7" y="3" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/>
+        <rect x="6" y="6" width="2" height="1"/><rect x="4" y="7" width="2" height="1"/>
+      </symbol>
+      <symbol id="i-flush" viewBox="0 0 16 16">
+        <rect x="3" y="2" width="7" height="4"/><rect x="4" y="3" width="5" height="2" fill="var(--flush-inner, #8ec9ff)"/>
+        <rect x="10" y="3" width="3" height="2"/><rect x="12" y="5" width="1" height="3"/>
+        <rect x="4" y="7" width="8" height="2"/><rect x="5" y="9" width="6" height="2"/>
+        <rect x="6" y="11" width="5" height="3"/><rect x="2" y="10" width="2" height="2"/>
+        <rect x="9" y="2" width="1" height="1" fill="#fff4df"/>
+      </symbol>
+      <symbol id="i-warning" viewBox="0 0 16 16">
+        <rect x="7" y="1" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/>
+        <rect x="5" y="5" width="6" height="2"/><rect x="4" y="7" width="8" height="2"/>
+        <rect x="3" y="9" width="10" height="2"/><rect x="2" y="11" width="12" height="3"/>
+        <rect x="7" y="4" width="2" height="5" fill="#3a2430"/><rect x="7" y="10" width="2" height="2" fill="#3a2430"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="page-bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-blob bg-blob-a"></div>
+    <div class="bg-blob bg-blob-b"></div>
+    <div class="pixel-star star-a"></div>
+    <div class="pixel-star star-b"></div>
+    <div class="pixel-star star-c"></div>
+    <div class="pixel-cloud cloud-a"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="坑位雷达首页">
+        <span class="brand-badge" aria-hidden="true">
+          <svg class="icon icon-28"><use href="#i-toilet"/></svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-title">坑位雷达<span class="brand-cursor" aria-hidden="true"></span></span>
+          <span class="brand-sub">PEE RADAR <span class="sub-dash">/</span> 内网摸鱼 RPG</span>
+        </span>
+      </a>
+
+      <div class="top-actions">
+        <div class="online-pill" title="当前打开页面的人数">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span><b id="onlineText">0</b> 人在线</span>
+        </div>
+        <button class="square-btn" id="shareBtn" type="button" aria-label="复制本页地址" title="复制地址发到群里">
+          <svg class="icon"><use href="#i-share"/></svg>
+        </button>
+        <button class="square-btn" id="soundBtn" type="button" aria-label="打开音效" title="音效" aria-pressed="false">
+          <svg class="icon"><use id="soundIcon" href="#i-sound-off"/></svg>
+        </button>
+        <button class="user-pill" id="userBtn" type="button" aria-label="我的分身">
+          <span class="user-pill-avatar" id="userPillAvatar"><svg class="icon"><use href="#i-users"/></svg></span>
+          <span class="user-pill-copy">
+            <span class="user-pill-label">我的分身</span>
+            <b id="userName">还没捏</b>
+          </span>
+          <span class="user-level-pill" id="userLevel" hidden>Lv.1</span>
+          <svg class="icon icon-14" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <div class="main-col">
+        <section class="panel stage-card" aria-labelledby="stageTitle">
+          <div class="panel-head stage-head">
+            <div>
+              <div class="eyebrow"><span class="pulse-square" aria-hidden="true"></span> LIVE DUNGEON / 03F</div>
+              <h1 id="stageTitle">厕斗场 · 03F</h1>
+              <p class="panel-sub">五个坑位，一场带薪冒险。点击已占用的坑位，可以递纸或敲门。</p>
+            </div>
+            <div class="occupancy-display" aria-live="polite">
+              <span class="occupancy-value"><b id="occNum">0</b><i>/</i>5</span>
+              <span class="occupancy-label">坑位使用中</span>
+            </div>
+          </div>
+
+          <div class="scene" id="scene">
+            <div class="scene-inner" id="sceneInner" role="group" aria-label="卫生间坑位实时图">
+              <div class="wall" aria-hidden="true">
+                <div class="wall-trim"></div>
+                <div class="wall-sign">
+                  <span class="wall-sign-icon"><svg class="icon"><use href="#i-toilet"/></svg></span>
+                  <span class="wall-sign-copy"><b>RESTROOM 03</b><small>全员通用 · 禁止内卷</small></span>
+                </div>
+                <div class="wall-window">
+                  <div class="window-sky"><i></i><i></i><i></i><span class="window-moon"></span></div>
+                  <div class="window-frame"></div>
+                </div>
+                <div class="wall-clock">
+                  <svg class="icon icon-16" aria-hidden="true"><use href="#i-clock"/></svg>
+                  <b id="sceneClock">--:--</b>
+                </div>
+                <div class="poster poster-a">
+                  <span>KEEP<br>CALM</span>
+                  <b>GO PEE</b>
+                  <i aria-hidden="true"></i>
+                </div>
+                <div class="poster poster-b">
+                  <b>本厕禁止</b>
+                  <span>内 卷</span>
+                  <i aria-hidden="true"></i>
+                </div>
+              </div>
+
+              <div class="floor" aria-hidden="true">
+                <div class="floor-shine"></div>
+                <div class="entrance-decal">
+                  <span>入口</span>
+                  <svg class="icon icon-14"><use href="#i-chevron-right"/></svg>
+                </div>
+                <div class="floor-trail">
+                  <i style="--x:11%;--y:89%;--r:-18deg"></i>
+                  <i style="--x:16.5%;--y:86%;--r:-28deg"></i>
+                  <i style="--x:23%;--y:83%;--r:-12deg"></i>
+                  <i style="--x:30%;--y:81%;--r:-32deg"></i>
+                  <i style="--x:37.5%;--y:79%;--r:-15deg"></i>
+                  <i style="--x:45%;--y:77.5%;--r:-26deg"></i>
+                </div>
+                <div class="wet-sign">
+                  <span>!</span>
+                  <b>小心地滑</b>
+                </div>
+                <div class="floor-stamp">03</div>
+              </div>
+
+              <div class="stall-row" id="stallRow" aria-live="polite"></div>
+
+              <div class="vending" aria-hidden="true">
+                <div class="vending-top">TISSUE</div>
+                <div class="vending-window">
+                  <span class="paper-roll"></span>
+                  <span class="paper-roll"></span>
+                  <span class="paper-roll"></span>
+                </div>
+                <div class="vending-slot"></div>
+                <div class="vending-label">应急纸</div>
+              </div>
+
+              <div class="plant" aria-hidden="true">
+                <div class="leaf leaf-a"></div><div class="leaf leaf-b"></div>
+                <div class="leaf leaf-c"></div><div class="leaf leaf-d"></div>
+                <div class="pot"></div>
+              </div>
+
+              <div class="queue-bench" id="queueBench" hidden aria-label="候补席">
+                <span class="bench-tag">候补席</span>
+                <div class="bench-seats" id="queueSeats"></div>
+                <div class="bench-legs" aria-hidden="true"></div>
+              </div>
+
+              <div class="empty-note" id="emptyNote">
+                <span class="empty-mascot" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="2"/><rect x="4" y="5" width="16" height="10"/><rect x="4" y="15" width="3" height="3"/><rect x="10" y="15" width="4" height="3"/><rect x="17" y="15" width="3" height="3"/><rect x="7" y="9" width="3" height="3" fill="#241a33"/><rect x="14" y="9" width="3" height="3" fill="#241a33"/><rect x="11" y="13" width="2" height="1" fill="#241a33"/></svg>
+                </span>
+                <span class="empty-bubble">坑位全空<small>速来，别客气</small></span>
+              </div>
+
+              <div class="patrol-layer" id="patrolLayer" hidden aria-live="polite">
+                <div class="patrol-banner">
+                  <span class="patrol-siren" aria-hidden="true"></span>
+                  <span id="patrolBannerText">巡查员正在巡逻</span>
+                </div>
+                <div class="inspector" id="inspector">
+                  <span class="inspector-tag" id="inspectorTag">巡查员</span>
+                  <canvas id="inspectorCanvas" width="72" height="108" aria-hidden="true"></canvas>
+                  <span class="inspector-beam" aria-hidden="true"></span>
+                </div>
+              </div>
+
+              <div class="walkers" id="walkers" aria-hidden="true"></div>
+            </div>
+            <div class="scene-footer">
+              <span class="scene-hint"><span class="hint-key">TIP</span> 点击有人的门 = 递纸 / 敲门</span>
+              <span class="scene-host" id="sceneHost">内网实时</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats-row" aria-label="今日厕所战报">
+          <article class="stat-card">
+            <span class="stat-icon tone-pink"><svg class="icon"><use href="#i-door"/></svg></span>
+            <div class="stat-copy"><span>今日出征</span><strong id="statReports">0<small> 次</small></strong></div>
+            <span class="stat-corner" aria-hidden="true"></span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon tone-mint"><svg class="icon"><use href="#i-clock"/></svg></span>
+            <div class="stat-copy"><span>累计蹲守</span><strong id="statMinutes">0<small> 分钟</small></strong></div>
+            <span class="stat-corner" aria-hidden="true"></span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon tone-butter"><svg class="icon"><use href="#i-crown"/></svg></span>
+            <div class="stat-copy"><span>今日蹲王</span><strong id="statKing">虚位以待</strong></div>
+            <span class="stat-corner" aria-hidden="true"></span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon tone-coral"><svg class="icon"><use href="#i-flame"/></svg></span>
+            <div class="stat-copy"><span>连击天数</span><strong id="statStreak">0<small> 天</small></strong></div>
+            <span class="stat-corner" aria-hidden="true"></span>
+          </article>
+        </section>
+
+        <section class="panel quest-card" id="questCard" aria-labelledby="questTitle">
+          <div class="quest-head">
+            <div>
+              <div class="eyebrow"><span class="pulse-square" aria-hidden="true"></span> DAILY QUESTS</div>
+              <h2 id="questTitle">今日任务</h2>
+              <p>每天 00:00 刷新。完成任务，领取经验值。</p>
+            </div>
+            <div class="quest-head-actions">
+              <button class="text-chip" id="achievementBtn" type="button">
+                <svg class="icon icon-14" aria-hidden="true"><use href="#i-trophy"/></svg> 成就墙
+              </button>
+              <button class="text-chip" id="rankBtn" type="button">
+                <svg class="icon icon-14" aria-hidden="true"><use href="#i-crown"/></svg> 厕斗榜
+              </button>
+            </div>
+          </div>
+          <div class="quest-list" id="questList"></div>
+          <div class="quest-foot"><span>每日任务 · +50 XP 封顶</span><span id="questFootNote">先捏分身开启</span></div>
+        </section>
+      </div>
+
+      <aside class="side-col">
+        <section class="panel action-card" id="actionCard" aria-labelledby="actionTitle">
+          <div class="action-card-top">
+            <div>
+              <div class="eyebrow"><span class="pulse-square" aria-hidden="true"></span> MY PIXEL BODY</div>
+              <h2 id="actionTitle">我的分身</h2>
+            </div>
+            <button class="mini-btn" id="editProfileBtn" type="button" hidden aria-label="修改分身">
+              <svg class="icon icon-14"><use href="#i-edit"/></svg>
+            </button>
+          </div>
+          <div id="actionBody" class="action-body"></div>
+        </section>
+
+        <section class="panel feed-card" aria-labelledby="feedTitle">
+          <div class="feed-head">
+            <div>
+              <div class="eyebrow"><span class="pulse-square" aria-hidden="true"></span> LIVE FEED</div>
+              <h2 id="feedTitle">实时播报</h2>
+            </div>
+            <span class="feed-live"><span class="live-dot" aria-hidden="true"></span> LIVE</span>
+          </div>
+          <ol class="feed-list" id="feedList"></ol>
+          <div class="feed-empty" id="feedEmpty" hidden>
+            <span class="feed-empty-icon"><svg class="icon"><use href="#i-toilet"/></svg></span>
+            <b>今天还没人报备</b>
+            <span>大家都在认真工作（真的）。</span>
+          </div>
+        </section>
+
+        <section class="panel queue-card" id="queueCard" hidden aria-labelledby="queueTitle">
+          <div class="queue-head">
+            <h2 id="queueTitle">候补席</h2>
+            <span id="queueCount">0 人</span>
+          </div>
+          <div id="queueList" class="queue-list"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <span><span class="footer-pixel" aria-hidden="true"></span> 像素小人 · 只在公司内网活动</span>
+      <span>数据只存在这台电脑 · <b id="footerHost">localhost</b></span>
+      <span class="footer-copy">PEE RADAR v1.0</span>
+    </footer>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+  <div class="sr-only" id="liveAnnouncer" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog class="modal" id="onboardDialog" aria-labelledby="onboardTitle">
+    <form class="modal-card creator-card" id="onboardForm" novalidate>
+      <button class="modal-close" id="closeOnboardBtn" type="button" aria-label="关闭">
+        <svg class="icon"><use href="#i-close"/></svg>
+      </button>
+
+      <div class="creator-preview">
+        <div class="creator-preview-head">
+          <span class="eyebrow">CHARACTER SHEET / 01</span>
+          <button class="mini-btn random-btn" id="randomizeBtn" type="button">
+            <svg class="icon icon-14"><use href="#i-shuffle"/></svg> 随机
+          </button>
+        </div>
+        <div class="preview-stage">
+          <div class="preview-glow" aria-hidden="true"></div>
+          <div class="preview-floor" aria-hidden="true"></div>
+          <span class="preview-spark preview-spark-a" aria-hidden="true"></span>
+          <span class="preview-spark preview-spark-b" aria-hidden="true"></span>
+          <canvas id="previewCanvas" class="preview-canvas" width="192" height="288" aria-label="分身预览"></canvas>
+          <div class="preview-nameplate"><span>纸片人</span><b id="previewName">未命名</b></div>
+          <div class="preview-bubble">“替我排队，我去去就回。”</div>
+        </div>
+        <p class="preview-footnote"><span class="footer-pixel" aria-hidden="true"></span> 报备后，小人会自己走到空坑位</p>
+      </div>
+
+      <div class="creator-controls">
+        <div class="creator-heading">
+          <div class="eyebrow">MAKE YOUR PIXEL SELF</div>
+          <h2 id="onboardTitle">捏一个你，加入厕斗场</h2>
+          <p>不用注册，起个名就行。你的分身会出现在坑位图上，替你排队。</p>
+        </div>
+
+        <label class="field">
+          <span class="field-label">怎么称呼你 <em>必填</em></span>
+          <input id="nameInput" class="text-input" name="name" type="text" maxlength="10" autocomplete="nickname" placeholder="例如：摸鱼小队长" required>
+          <span class="field-hint">最多 10 个字，同事一眼就能认出来。</span>
+        </label>
+
+        <fieldset class="option-field">
+          <legend>发型</legend>
+          <div class="hair-grid" id="hairOptions"></div>
+        </fieldset>
+
+        <div class="color-row">
+          <fieldset class="option-field color-field">
+            <legend>发色</legend>
+            <div class="swatch-row" id="hairColorOptions"></div>
+          </fieldset>
+          <fieldset class="option-field color-field">
+            <legend>肤色</legend>
+            <div class="swatch-row" id="skinOptions"></div>
+          </fieldset>
+        </div>
+
+        <fieldset class="option-field">
+          <legend>穿搭</legend>
+          <div class="chip-row" id="fitOptions"></div>
+          <div class="swatch-row outfit-swatches" id="outfitColorOptions" aria-label="衣服颜色"></div>
+        </fieldset>
+
+        <fieldset class="option-field">
+          <legend>小配饰</legend>
+          <div class="chip-row" id="accessoryOptions"></div>
+        </fieldset>
+
+        <p class="form-error" id="onboardError" role="alert"></p>
+
+        <div class="creator-actions">
+          <button class="text-btn" id="watchBtn" type="button">先围观一下</button>
+          <button class="primary-btn" id="onboardSubmit" type="submit">
+            <svg class="icon icon-16" aria-hidden="true"><use href="#i-check"/></svg>
+            <span>就长这样，进入厕斗场</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-small" id="stallDialog" aria-labelledby="stallDialogTitle">
+    <div class="modal-card stall-detail-card">
+      <button class="modal-close" id="closeStallBtn" type="button" aria-label="关闭坑位详情">
+        <svg class="icon"><use href="#i-close"/></svg>
+      </button>
+      <div id="stallDetailBody"></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal-small flush-modal" id="flushDialog" aria-labelledby="flushTitle">
+    <div class="modal-card flush-card">
+      <button class="modal-close" id="closeFlushBtn" type="button" aria-label="再蹲一会儿">
+        <svg class="icon"><use href="#i-close"/></svg>
+      </button>
+      <div class="eyebrow"><span class="pulse-square" aria-hidden="true"></span> FLUSH CHECK / 03F</div>
+      <h2 id="flushTitle">走之前，冲一下</h2>
+      <p class="flush-sub">3 秒内连点 3 次冲水。冲干净 +5 XP，不冲水 -15 XP 并全组广播。</p>
+      <div class="flush-stage">
+        <span class="flush-icon" aria-hidden="true"><svg class="icon"><use href="#i-toilet"/></svg></span>
+        <span class="flush-water" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="flush-bubble" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="flush-meter"><i id="flushMeterFill"></i></div>
+      <div class="flush-readout">
+        <span id="flushStatus" role="status">水箱有点凉，快点按。</span>
+        <b class="flush-timer" id="flushTimer">3.0 秒</b>
+      </div>
+      <button class="primary-btn full-btn flush-btn" id="flushBtn" type="button">
+        <svg class="icon icon-16" aria-hidden="true"><use href="#i-flush"/></svg>
+        冲水 <span id="flushTaps">0 / 3</span>
+      </button>
+      <button class="text-btn flush-skip" id="skipFlushBtn" type="button">不冲了，直接溜</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal-small result-modal" id="resultDialog" aria-labelledby="resultTitle">
+    <div class="modal-card result-card">
+      <button class="modal-close" id="closeResultBtn" type="button" aria-label="关闭结算">
+        <svg class="icon"><use href="#i-close"/></svg>
+      </button>
+      <div id="resultBody"></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal-medium" id="achievementDialog" aria-labelledby="achievementTitle">
+    <div class="modal-card game-modal-card">
+      <button class="modal-close" id="closeAchievementBtn" type="button" aria-label="关闭成就墙">
+        <svg class="icon"><use href="#i-close"/></svg>
+      </button>
+      <div class="game-modal-head">
+        <div class="eyebrow"><span class="pulse-square" aria-hidden="true"></span> TROPHY ROOM</div>
+        <h2 id="achievementTitle">成就墙</h2>
+        <p id="achievementSub">每一次蹲下，都算数。</p>
+      </div>
+      <div class="achievement-grid" id="achievementBody"></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal-medium" id="rankDialog" aria-labelledby="rankTitle">
+    <div class="modal-card game-modal-card">
+      <button class="modal-close" id="closeRankBtn" type="button" aria-label="关闭厕斗榜">
+        <svg class="icon"><use href="#i-close"/></svg>
+      </button>
+      <div class="game-modal-head">
+        <div class="eyebrow"><span class="pulse-square" aria-hidden="true"></span> LOO LEADERBOARD</div>
+        <h2 id="rankTitle">厕斗榜</h2>
+        <p>不是卷工作，是卷谁更会带薪如厕。</p>
+      </div>
+      <div id="rankBody"></div>
+    </div>
+  </dialog>
+
+  <div class="level-up-layer" id="levelUpLayer" hidden aria-live="polite">
+    <span class="level-up-kicker">LEVEL UP!</span>
+    <strong id="levelUpNumber">Lv.2</strong>
+    <span id="levelUpTitle">带薪学徒</span>
+  </div>
+
+  <noscript>
+    <div class="noscript-note">坑位雷达需要 JavaScript 才能让像素小人走路，请打开后再来。</div>
+  </noscript>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
